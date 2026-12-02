@@ -248,7 +248,7 @@ installer/output/
 *.sarblur.json.tmp
 
 # Release build spec is kept in git
-!packaging/sarblur.spec
+!packaging/sarredact.spec
 *.sarredact.json
 *.redaction-log.*
 *_redacted.pdf
