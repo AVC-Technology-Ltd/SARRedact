@@ -1,4 +1,4 @@
-First release of **SARRedact**: free, offline PDF redaction for UK Subject Access Requests,
+First beta of **SARRedact**: free, offline PDF redaction for UK Subject Access Requests,
 from the makers of SARBlur.
 
 **Download:** `SARRedact-<version>-windows-x64.zip` below. Extract it and run `SARRedact.exe`;

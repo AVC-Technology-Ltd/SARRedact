@@ -7,7 +7,7 @@ must show *their* personal data but not other people's. SARRedact finds the pers
 a PDF, highlights it, and lets you keep the requester's details with one click each. It runs
 on your own PC: no uploads, no cloud, no subscription.
 
-> **Status:** 0.1.0, first version. As with any redaction, read the exported PDF through
+> **Status:** 0.1.0 beta 1, first public beta. As with any redaction, read the exported PDF through
 > before releasing it.
 
 ## Download
