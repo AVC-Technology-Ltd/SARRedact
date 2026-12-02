@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sarredact"
-version = "0.1.0b1"
+version = "0.1.0b2"
 description = "Free, offline PDF redaction for UK Subject Access Requests"
 readme = "README.md"
 license = "Apache-2.0"
