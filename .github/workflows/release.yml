@@ -1,0 +1,72 @@
+name: Release
+
+# Builds the Windows release when a version tag (v*) is pushed, and creates a
+# DRAFT GitHub release. A maintainer checks the draft and publishes it.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .[dev]
+
+      - name: Tests
+        run: python -m pytest -q
+
+      - name: Build app
+        run: python -m PyInstaller --noconfirm --clean --distpath dist --workpath build/pyi packaging/sarredact.spec
+
+      - name: Add licences and docs
+        run: |
+          $d = "dist/SARRedact"
+          Copy-Item LICENSE, NOTICE, README.md, THIRD_PARTY_NOTICES.md $d
+          python packaging/collect_licenses.py $d
+
+      - name: Self-test the packaged program
+        run: |
+          $p = Start-Process -FilePath dist/SARRedact/SARRedact.exe -ArgumentList "--self-test", "$PWD\selftest.txt" -Wait -PassThru
+          Get-Content selftest.txt
+          if ($p.ExitCode -ne 0) { throw "self-test failed" }
+
+      - name: Zip
+        id: zip
+        run: |
+          $tag = "${{ github.ref_name }}"
+          if (-not $tag.StartsWith("v")) { $tag = "dev" }
+          $name = "SARRedact-$($tag.TrimStart('v'))-windows-x64.zip"
+          Compress-Archive -Path dist/SARRedact -DestinationPath $name
+          [IO.File]::WriteAllText("$PWD/$name.sha256", (Get-FileHash $name -Algorithm SHA256).Hash.ToLower() + "  $name`n")
+          "name=$name" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SARRedact-windows
+          path: |
+            SARRedact-*.zip
+            SARRedact-*.zip.sha256
+
+      - name: Create draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $opts = @("--draft", "--title", "SARRedact $($tag.TrimStart('v'))", "--notes-file", "packaging/RELEASE_NOTES.md")
+          if ($tag -match "-") { $opts += "--prerelease" }
+          gh release create $tag @opts "${{ steps.zip.outputs.name }}" "${{ steps.zip.outputs.name }}.sha256"

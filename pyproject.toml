@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sarredact"
+version = "0.1.0"
+description = "Free, offline PDF redaction for UK Subject Access Requests"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "AVC Technology Ltd" }]
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6-Essentials>=6.7",
+    "pypdfium2>=4.30",
+    "Pillow>=10",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pyinstaller>=6.10"]
+# Optional extra name finder; SARRedact works without it.
+ner = ["spacy>=3.7"]
+
+[project.gui-scripts]
+sarredact = "sarredact.__main__:entry"
+
+[tool.setuptools]
+packages = ["sarredact"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

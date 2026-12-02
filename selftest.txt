@@ -1,0 +1,7 @@
+SARRedact 0.1.0 self-test
+PASS  PDF opened and text read
+PASS  personal data found
+PASS  keeping one mention keeps the others
+PASS  export written with no text layer
+PASS  redaction log written
+RESULT: OK
